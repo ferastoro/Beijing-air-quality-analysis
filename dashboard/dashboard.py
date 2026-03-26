@@ -117,7 +117,11 @@ with tab1:
     with col_l:
         pm25_yr = df_f.groupby('year')['PM2.5'].mean().reset_index()
         fig, ax = plt.subplots(figsize=(7, 4.5))
-        colors  = plt.cm.coolwarm_r(np.linspace(0.2, 0.8, len(pm25_yr)))
+        base_color = '#aec7e8'
+        highlight_color = '#1f77b4'
+        colors = [highlight_color if v == pm25_yr['PM2.5'].max() else 
+                  highlight_color if v == pm25_yr['PM2.5'].min() else 
+                  base_color for v in pm25_yr['PM2.5']]
         bars = ax.bar(pm25_yr['year'].astype(str), pm25_yr['PM2.5'],
                       color=colors, edgecolor='white', linewidth=0.8, zorder=2)
         ax.plot(pm25_yr['year'].astype(str), pm25_yr['PM2.5'],
@@ -143,9 +147,11 @@ with tab1:
         ax.tick_params(axis='y', labelsize=8)
         plt.tight_layout(); st.pyplot(fig); plt.close()
 
-    st.info("**💡 Insight:** Rata-rata PM2.5 di seluruh stasiun masih jauh di atas batas aman WHO (15 µg/m³). "
-            "Belum ada penurunan yang konsisten dan signifikan sepanjang 2013–2017, menunjukkan polusi udara "
-            "Beijing masih menjadi perhatian serius. Stasiun Gucheng dan Nongzhanguan mencatat PM2.5 tertinggi.")
+    st.info("**💡 Insight (Tren Tahunan):** Rata-rata PM2.5 di seluruh stasiun masih jauh di atas batas aman WHO (15 µg/m³). "
+            "Belum ada penurunan drastis yang konsisten sepanjang 2013–2017. "
+            "**Rekomendasi:** Pemerintah perlu memperketat pengawasan emisi terutama pada area industri besar. "
+            "Mempercepat penerapan kebijakan transisi dari energi batu bara ke energi terbarukan sangat disarankan "
+            "agar tren PM2.5 menunjukkan penurunan signifikan ke arah aman dalam tahun-tahun berikutnya.")
 
 # ══ TAB 2: Pola Harian ════════════════════════════════════════════════════════
 with tab2:
@@ -163,7 +169,7 @@ with tab2:
 
     col_l, col_r = st.columns(2)
     with col_l:
-        colors = ['#d62728' if h == max_hr['hour'] else '#2ca02c' if h == min_hr['hour']
+        colors = ['#1f77b4' if h == max_hr['hour'] else '#1f77b4' if h == min_hr['hour']
                   else '#aec7e8' for h in pm25_hr['hour']]
         fig, ax = plt.subplots(figsize=(8, 4.5))
         ax.bar(pm25_hr['hour'], pm25_hr['PM2.5'], color=colors, edgecolor='white', zorder=2)
@@ -172,13 +178,13 @@ with tab2:
                     xy=(max_hr['hour'], max_hr['PM2.5']),
                     xytext=(max_hr['hour'] - 5 if max_hr['hour'] > 5 else max_hr['hour'] + 2,
                             max_hr['PM2.5'] + 5),
-                    arrowprops=dict(arrowstyle='->', color='red', lw=1.5),
-                    color='red', fontsize=9, fontweight='bold')
+                    arrowprops=dict(arrowstyle='->', color='#1f77b4', lw=1.5),
+                    color='#1f77b4', fontsize=9, fontweight='bold')
         ax.annotate(f"Terendah\n{min_hr['PM2.5']:.1f}",
                     xy=(min_hr['hour'], min_hr['PM2.5']),
                     xytext=(min_hr['hour'] + 2, min_hr['PM2.5'] - 10),
-                    arrowprops=dict(arrowstyle='->', color='green', lw=1.5),
-                    color='green', fontsize=9, fontweight='bold')
+                    arrowprops=dict(arrowstyle='->', color='#1f77b4', lw=1.5),
+                    color='#1f77b4', fontsize=9, fontweight='bold')
         ax.set_title('Rata-rata PM2.5 per Jam dalam Sehari', fontsize=12, fontweight='bold')
         ax.set_xlabel('Jam (0 = tengah malam)'); ax.set_ylabel('PM2.5 (µg/m³)')
         ax.set_xticks(range(0, 24)); ax.grid(axis='y', alpha=0.4)
@@ -199,9 +205,11 @@ with tab2:
         ax.set_xticks(range(0, 24)); ax.legend(title='Musim'); ax.grid(alpha=0.4)
         plt.tight_layout(); st.pyplot(fig); plt.close()
 
-    st.info("**💡 Insight:** PM2.5 puncak pada malam hari (±22:00–23:00) dan paling rendah siang hari (±14:00–15:00). "
-            "Inversasi atmosfer malam hari menahan polutan. Musim dingin (Winter) secara konsisten "
-            "mencatat PM2.5 tertinggi karena penggunaan pemanas batubara.")
+    st.info("**💡 Insight (Pola Harian):** PM2.5 memburuk dan mencapai puncaknya pada malam hari dan menurun menyentuh level terendah pada siang/sore hari. "
+            "Inversi atmosfer malam hari menahan polutan dekat permukaan. "
+            "**Rekomendasi:** Disarankan adanya sistem peringatan dini (early warning) bagi masyarakat agar meminimalkan aktivitas "
+            "fisik di luar ruangan pada malam hari. Kebijakan kontrol lalu lintas kendaraan berat pada malam hari juga krusial "
+            "untuk meredam lonjakan harian ini.")
 
 # ══ TAB 3: Perbandingan Stasiun ═══════════════════════════════════════════════
 with tab3:
@@ -210,7 +218,7 @@ with tab3:
 
     with col_l:
         pm_st = df_f.groupby('station')['PM2.5'].mean().sort_values().reset_index()
-        clrs  = ['#d62728' if v > WHO_LIMIT else '#2ca02c' for v in pm_st['PM2.5']]
+        clrs = ['#1f77b4' if v == pm_st['PM2.5'].max() else '#1f77b4' if v == pm_st['PM2.5'].min() else '#aec7e8' for v in pm_st['PM2.5']]
         fig, ax = plt.subplots(figsize=(7, max(5, len(pm_st)*0.55)))
         ax.barh(pm_st['station'], pm_st['PM2.5'], color=clrs, edgecolor='white')
         ax.axvline(WHO_LIMIT, color='red', linestyle='--', linewidth=1.5,
